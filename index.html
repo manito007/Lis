@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOEIC Listening Trainer</title>
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f2f4f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TOEIC LC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<style>:root{padding-top:env(safe-area-inset-top,0px)}</style>
+</head>
+<body>
+<!--APP-->
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <div class="where">
+        <strong id="partName">Part 1 사진 묘사</strong>
+        <span id="counter" class="num">1 / 100</span>
+      </div>
+      <button class="chip" id="recordsBtn" type="button">학습 기록</button>
+      <button class="chip" id="themeBtn" type="button" aria-label="화면 테마 바꾸기">테마: 자동</button>
+    </div>
+    <div class="progress"><div class="bar"><i id="progressFill"></i></div><span id="progressText" class="num">학습 0%</span></div>
+  </header>
+
+  <main id="studyView">
+    <nav class="seg modes" id="modeTabs" aria-label="학습 모드">
+      <button type="button" data-mode="normal">일반 듣기</button>
+      <button type="button" data-mode="blind">블라인드</button>
+      <button type="button" data-mode="dictation">받아쓰기</button>
+      <button type="button" data-mode="auto">자동 재생</button>
+    </nav>
+    <nav class="seg parts" id="partTabs" aria-label="Part 선택">
+      <button type="button" data-part="0">전체</button>
+      <button type="button" data-part="1">Part 1</button>
+      <button type="button" data-part="2">Part 2</button>
+      <button type="button" data-part="3">Part 3</button>
+      <button type="button" data-part="4">Part 4</button>
+    </nav>
+
+    <section class="auto-panel" id="autoPanel" hidden>
+      <div class="field-row">
+        <label>반복 <select id="repeatSel"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="5">5회</option><option value="10">10회</option></select></label>
+        <label>대기 <select id="gapSel"><option value="1">1초</option><option value="2">2초</option><option value="3">3초</option><option value="5">5초</option><option value="10">10초</option></select></label>
+        <label class="check"><input type="checkbox" id="autoShow"> 문장 보기</label>
+      </div>
+      <div class="field-row two">
+        <button type="button" class="btn" id="playPartBtn">Part 1 전체 재생</button>
+        <button type="button" class="btn" id="playAllBtn">100문장 전체 재생</button>
+      </div>
+    </section>
+
+    <section class="card" id="card" aria-live="polite"></section>
+    <p class="status" id="status" role="status"></p>
+
+    <section class="player">
+      <div class="transport">
+        <button type="button" class="round side" id="stopBtn"><span class="ico ico-stop"></span><small>중지</small></button>
+        <button type="button" class="round main" id="playBtn" aria-label="재생"><span class="ico ico-play" id="playIco"></span></button>
+        <button type="button" class="round side" id="replayBtn"><span class="glyph">↻</span><small>다시 듣기</small></button>
+      </div>
+      <div class="seg rates" id="rateTabs" aria-label="재생 속도">
+        <button type="button" data-rate="0.7">0.7×</button>
+        <button type="button" data-rate="0.8">0.8×</button>
+        <button type="button" data-rate="0.9">0.9×</button>
+        <button type="button" data-rate="1">1.0×</button>
+        <button type="button" data-rate="1.2">1.2×</button>
+      </div>
+      <div class="seg accents" id="accentTabs" aria-label="발음 선택">
+        <button type="button" data-accent="en-US">미국 발음</button>
+        <button type="button" data-accent="en-GB">영국 발음</button>
+        <button type="button" data-accent="en-AU">호주 발음</button>
+      </div>
+      <div class="voice-row">
+        <label for="voiceSel">음성</label>
+        <select id="voiceSel"><option value="">기본 음성</option></select>
+        <label class="check"><input type="checkbox" id="navPlay"> 넘기면 재생</label>
+      </div>
+      <p class="status" id="accentHint"></p>
+      <details class="guide">
+        <summary>음성 안내</summary>
+        <div class="guide-body">
+          <p><b>온라인 AI 음성</b>은 키나 결제 없이 쓰며 인터넷이 필요합니다. 설치용 앱에서만 나옵니다.</p>
+          <p>연결되지 않으면 기기 음성으로 자동 전환합니다. 기기 음성은 음성 목록에서 직접 고를 수도 있습니다.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <main id="recordsView" hidden>
+    <div class="rec-head"><h2>학습 기록</h2><button type="button" class="chip" id="closeRecords">학습으로 돌아가기</button></div>
+    <dl class="stats" id="stats"></dl>
+    <ol class="rec-list" id="recList"></ol>
+    <div class="reset">
+      <button type="button" class="btn danger" id="resetBtn">학습 기록 초기화</button>
+      <div id="resetConfirm" hidden>
+        <p>모든 학습 기록을 지울까요? 되돌릴 수 없습니다.</p>
+        <button type="button" class="btn danger" id="resetYes">지우기</button>
+        <button type="button" class="btn" id="resetNo">취소</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="dock" id="dock">
+    <button type="button" id="prevBtn"><span class="glyph">‹</span>이전</button>
+    <button type="button" id="loopBtn" aria-pressed="false"><span class="glyph">⟲</span>반복 재생</button>
+    <button type="button" id="dictBtn" aria-pressed="false"><span class="glyph">✎</span>받아쓰기</button>
+    <button type="button" id="answerBtn" aria-pressed="false"><span class="glyph">✓</span>정답 확인</button>
+    <button type="button" id="nextBtn"><span class="glyph">›</span>다음</button>
+  </footer>
+</div>
+<!--/APP-->
+<script src="data.js"></script>
+<script src="speech.js"></script>
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
